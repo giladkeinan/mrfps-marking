@@ -186,7 +186,7 @@ mark.fm{border-radius:3px}
       <div id="ddef"></div>
       <p id="dctx"></p>
       <div class="sec"><h3>מושגים קשורים (נגיעה ממשיכה את המסלול)</h3><div id="rel"></div></div>
-      <div class="sec">
+      <div class="sec" id="aisec">
         <h3>לחקור עם Claude</h3>
         <div id="asks"></div>
         <form id="qform"><input id="qin" placeholder="שאלה משלך על המושג…" aria-label="שאלה משלך"><button>שאל</button></form>
@@ -524,7 +524,7 @@ ${info.homeCtx?.text?`\nהקטע שבו המושג מוגדר במודל:\n"""\n
   }catch(e){
     holder.innerHTML='<div class="q"></div><p class="err"></p>';holder.firstChild.textContent=label;
     holder.lastChild.textContent=e?.code==='rate_limited'?'הגעת למגבלת השימוש כרגע. נסה שוב בעוד כמה דקות.':e?.code==='not_granted'?'לא ניתן אישור לשאול את Claude מהדף הזה.':'משהו השתבש. נסה שוב.';
-    if(e?.code==='not_granted'){sample=null;$('noai').classList.remove('hide')}
+    if(e?.code==='not_granted'){sample=null;$('aisec').classList.add('hide')}
   }
   $('asks').querySelectorAll('button').forEach(b=>b.disabled=false);
   if(S.path.at(-1)===node)renderNotes();
@@ -547,7 +547,8 @@ async function start(){
   let first='home';try{const d=localStorage.getItem('mrfps-doc');if(d&&S.meta.docs.some(x=>x.id===d))first=d}catch(e){}
   refresh();openDoc(first);
   dbStore().then(s=>{if(s){const loc=[...S.marks.values()];store=s;loc.forEach(m=>{if(!S.marks.has(m.id))s.put('m',m)});refresh()}}).catch(()=>{});
-  window.claude?.use?.('sample').then(x=>{sample=x;$('noai').classList.toggle('hide',!!x)}).catch(()=>{$('noai').classList.remove('hide')});
+  const noAI=()=>{sample=null;$('aisec').classList.add('hide')};
+  Promise.resolve(window.claude?.use?.('sample')).then(x=>{if(x){sample=x;$('aisec').classList.remove('hide')}else noAI()}).catch(noAI);
 }
 start();
 }
